@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NJ Housing & Water Quality — CS 210</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap');
+  :root {
+    --bg:#0f1117; --surface:#181c26; --surface2:#1e2436;
+    --border:#2a3045; --accent:#3b82f6; --green:#10b981;
+    --red:#ef4444; --orange:#f59e0b; --purple:#8b5cf6;
+    --text:#e2e8f0; --muted:#64748b;
+    --mono:'DM Mono',monospace; --sans:'DM Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+
+  header{background:linear-gradient(135deg,#0f1117 0%,#1a2240 60%,#0f1117 100%);
+    border-bottom:1px solid var(--border);padding:32px 48px 24px}
+  .tag{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+  header h1{font-size:24px;font-weight:700;color:#f1f5f9}
+  header h1 span{color:var(--accent)}
+  .hsub{margin-top:6px;color:var(--muted);font-size:12px}
+  .pills{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;
+    padding:3px 12px;font-size:11px;font-family:var(--mono);color:var(--muted)}
+  .pill b{color:var(--text)}
+  .generated{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:10px}
+
+  main{max-width:1200px;margin:0 auto;padding:32px 28px 60px}
+  .sec{margin-bottom:44px}
+  .sec-tag{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .sec-title{font-size:17px;font-weight:600;margin-bottom:16px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:36px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden}
+  .stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--accent))}
+  .stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);margin-bottom:7px}
+  .stat-val{font-size:24px;font-weight:700;color:#f1f5f9;font-family:var(--mono);line-height:1}
+  .stat-sub{font-size:10px;color:var(--muted);margin-top:5px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+  .card.full{grid-column:1/-1}
+  .card-title{font-size:13px;font-weight:600;margin-bottom:3px}
+  .card-sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+
+  /* Model result card */
+  .mcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+  .mname{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:12px}
+  .mrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+  .mrow:last-child{border-bottom:none}
+  .mlbl{font-size:12px;color:var(--muted)}
+  .mval{font-family:var(--mono);font-size:13px;font-weight:500}
+  .mval.g{color:var(--green)} .mval.o{color:var(--orange)}
+
+  /* Equation box */
+  .eq-box{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);
+    border-radius:8px;padding:16px 20px;font-family:var(--mono);font-size:12px;line-height:2;color:#94a3b8;margin-bottom:20px}
+  .eq-main{color:#f1f5f9;font-size:13px;font-weight:500}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  .note{color:var(--muted);font-size:11px}
+
+  /* Correlation table */
+  .ctbl{width:100%;border-collapse:collapse}
+  .ctbl th{text-align:left;font-size:10px;font-family:var(--mono);text-transform:uppercase;
+    letter-spacing:.08em;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--border)}
+  .ctbl td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px}
+  .ctbl tr:last-child td{border-bottom:none}
+  .ctbl tr:hover td{background:var(--surface2)}
+  .rbar-bg{background:var(--surface2);border-radius:3px;height:6px;width:90px;overflow:hidden}
+  .rbar{height:100%;border-radius:3px}
+  .src-badge{font-size:10px;font-family:var(--mono);padding:2px 7px;border-radius:10px}
+
+  /* County table */
+  .ctable-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+  .county-tbl{width:100%;border-collapse:collapse}
+  .county-tbl th{background:var(--surface2);font-family:var(--mono);font-size:10px;text-transform:uppercase;
+    letter-spacing:.1em;color:var(--muted);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  .county-tbl td{padding:9px 14px;border-bottom:1px solid var(--border);font-size:12px}
+  .county-tbl tr:last-child td{border-bottom:none}
+  .county-tbl tr:hover td{background:rgba(59,130,246,.04)}
+  .wbadge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-family:var(--mono)}
+
+  /* Plots */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .pcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s}
+  .pcard:hover{border-color:var(--accent)}
+  .pcard img{width:100%;display:block;background:#fff}
+  .plbl{padding:9px 13px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+  /* Loading */
+  #loading{display:flex;align-items:center;justify-content:center;height:60vh;font-family:var(--mono);color:var(--muted);font-size:13px}
+
+  footer{text-align:center;padding:24px;border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  @media(max-width:768px){.grid2{grid-template-columns:1fr}.card.full{grid-column:1}header{padding:24px 20px}main{padding:24px 16px}}
+</style>
+</head>
+<body>
+
+<div id="loading">Loading dashboard data from pipeline output...</div>
+<div id="app" style="display:none">
+
+<header>
+  <div class="tag">CS 210 Final Project &nbsp;·&nbsp; Sriya Sadhu &nbsp;·&nbsp; Rutgers University</div>
+  <h1>NJ Housing &amp; <span>Water Quality</span> Analysis</h1>
+  <p class="hsub">Linear regression model predicting NJ county home values from EPA/USGS water quality indicators (lead, pH, pesticides, PFOA). Home values from Zillow ZHVI.</p>
+  <div class="pills">
+    <div class="pill" id="pill-obs"></div>
+    <div class="pill" id="pill-counties"></div>
+    <div class="pill" id="pill-years"></div>
+    <div class="pill">Lead · pH · Pesticides · PFOA</div>
+    <div class="pill">EPA/USGS + Zillow ZHVI</div>
+  </div>
+  <div class="generated" id="generated"></div>
+</header>
+
+<main>
+
+<!-- Stats -->
+<div class="stats" id="statsRow"></div>
+
+<!-- Model -->
+<div class="sec">
+  <div class="sec-tag">Linear Regression Model</div>
+  <div class="sec-title">Fitted Regression Equation</div>
+  <div class="eq-box" id="eqBox"></div>
+  <div style="font-size:11px;color:var(--muted);line-height:1.8" id="eqNotes"></div>
+</div>
+
+<div class="sec">
+  <div class="sec-tag">Model Evaluation</div>
+  <div class="sec-title">Performance Metrics MAE, RMSE, R²</div>
+  <div class="grid2">
+    <div class="mcard" id="modelMetrics"></div>
+    <div class="card">
+      <div class="card-title">Correlational Analysis</div>
+      <div class="card-sub">r(water variable, home_value) from metrics</div>
+      <table class="ctbl"><thead><tr><th>Variable</th><th>r value</th><th>Source</th><th>Visual</th></tr></thead>
+      <tbody id="corrBody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- Time series -->
+<div class="sec">
+  <div class="sec-tag">Time Series</div>
+  <div class="sec-title">Home Values & Water Quality Variables Over Time</div>
+  <div class="grid2">
+    <div class="card full">
+      <div class="card-title">NJ Median Home Value by Year</div>
+      <div class="card-sub">Source: Zillow values, averaged across all 21 NJ counties</div>
+      <canvas id="homeChart" height="80"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Mean Lead Concentration (NJ avg)</div>
+      <div class="card-sub">Source: EPA/USGS — real measured values</div>
+      <canvas id="leadChart" height="160"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Pesticide Index (NJ avg)</div>
+      <div class="card-sub">Composite of atrazine, chlorpyrifos, carbofuran, metolachlor — EPA/USGS</div>
+      <canvas id="pestChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- County -->
+<div class="sec">
+  <div class="sec-tag">County-Level Analysis</div>
+  <div class="sec-title">All 21 NJ Counties</div>
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Average Home Value by County</div>
+      <div class="card-sub">Real Zillow ZHVI values averaged over 2000–2024</div>
+      <canvas id="countyBar" height="240"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Water Quality Score by County</div>
+      <div class="card-sub"> Combined WQS from calculations</div>
+      <canvas id="wqsBar" height="240"></canvas>
+    </div>
+  </div>
+  <div class="ctable-wrap">
+    <table class="county-tbl">
+      <thead><tr><th>Rank</th><th>County</th><th>Avg Home Value (Zillow, real)</th><th>Water Quality Score (calculated)</th><th>Rating</th></tr></thead>
+      <tbody id="countyTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Plots -->
+<div class="sec">
+  <div class="sec-tag">Visualizations</div>
+  <div class="sec-title">All Generated Plots (from outputs/ folder)</div>
+  <div class="pgrid" id="plotGrid"></div>
+</div>
+
+</main>
+<footer id="footer"></footer>
+</div>
+
+<script>
+const gc='rgba(42,48,69,0.8)';
+const tt={backgroundColor:'#1e2436',borderColor:'#2a3045',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#94a3b8',padding:10};
+Chart.defaults.color='#64748b';
+Chart.defaults.font.family="'DM Sans',sans-serif";
+Chart.defaults.borderColor='#2a3045';
+
+// Putting the json file
+fetch('../outputs/dashboard_data.json')
+  .then(r => {
+    if (!r.ok) throw new Error('dashboard_data.json not found — run pipeline.py first');
+    return r.json();
+  })
+  .then(data => {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    buildDashboard(data);
+  })
+  .catch(err => {
+    document.getElementById('loading').innerHTML =
+      `<div style="text-align:center;color:#ef4444">
+        <div style="font-size:14px;margin-bottom:8px">Could not load dashboard_data.json</div>
+        <div style="font-size:12px;color:#64748b">${err.message}</div>
+        <div style="font-size:12px;color:#64748b;margin-top:8px">Run: python src/pipeline.py</div>
+      </div>`;
+  });
+
+function fmt(n) { return '$' + Math.round(n/1000) + 'K'; }
+function fmtDollar(n) { return '$' + Math.round(n).toLocaleString(); }
+
+function buildDashboard(d) {
+  const m = d.meta;
+  const models = d.models;
+  const lr = d.linear;
+
+  // Adding headers
+  //County observations
+  document.getElementById('pill-obs').innerHTML = `<b>${m.n_observations}</b> county-year obs.`;
+  //Number of counties
+  document.getElementById('pill-counties').innerHTML = `<b>${m.n_counties}</b> NJ counties`;
+  document.getElementById('pill-years').innerHTML = `<b>${m.year_min}–${m.year_max}</b>`;
+
+  // Creating the top row for all the stats
+  const latestYear = d.yearly[d.yearly.length - 1];
+  const firstYear  = d.yearly[0];
+  const pctChange  = ((latestYear.avg_home_value - firstYear.avg_home_value) / firstYear.avg_home_value * 100).toFixed(0);
+  const bestModel  = d.best_model;
+  const bestR2     = models[bestModel].r2;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat" style="--ac:var(--accent)">
+      <div class="stat-lbl">Avg Home Value (${latestYear.year})</div>
+      <div class="stat-val">${fmt(latestYear.avg_home_value)}</div>
+      <div class="stat-sub">Zillow ZHVI real observed · +${pctChange}% since ${firstYear.year}</div>
+    </div>
+    <div class="stat" style="--ac:var(--orange)">
+      <div class="stat-lbl">Best Model R²</div>
+      <div class="stat-val">${bestR2}</div>
+      <div class="stat-sub">${bestModel} · ${(bestR2*100).toFixed(1)}% variance explained</div>
+    </div>
+    <div class="stat" style="--ac:var(--green)">
+      <div class="stat-lbl">Linear Regression MAE</div>
+      <div class="stat-val">${fmtDollar(models['Linear Regression'].mae)}</div>
+      <div class="stat-sub">Mean absolute prediction error</div>
+    </div>
+    <div class="stat" style="--ac:var(--red)">
+      <div class="stat-lbl">Linear Regression RMSE</div>
+      <div class="stat-val">${fmtDollar(models['Linear Regression'].rmse)}</div>
+      <div class="stat-sub">Root mean square error</div>
+    </div>
+    <div class="stat" style="--ac:var(--purple)">
+      <div class="stat-lbl">Observations</div>
+      <div class="stat-val">${m.n_observations}</div>
+      <div class="stat-sub">${m.n_counties} counties × ${m.year_max - m.year_min + 1} years</div>
+    </div>`;
+
+  // Creating a box with the equation
+  let eqHTML = `<div class="eq-main">Housing Price = &beta;&#8320; + &beta;&#8321;(Lead) + &beta;&#8322;(pH Acidity) + &beta;&#8323;(Pesticide Index) + &beta;&#8324;(PFOA) + &beta;&#8325;(WQS) + &epsilon;</div><br>`;
+  eqHTML += `<span style="color:#f1f5f9">Housing Price = ${fmtDollar(lr.intercept)}</span><br>`;
+  lr.coefficients.forEach(c => {
+    const sign = c.coef >= 0 ? '+' : '-';
+    const cls  = c.coef >= 0 ? 'pos' : 'neg';
+    eqHTML += `<span class="${cls}">&nbsp;&nbsp;&nbsp;&nbsp;${sign} ${Math.abs(c.coef).toLocaleString()} &times; (${c.feature})</span><br>`;
+  });
+  eqHTML += `<span class="note">&nbsp;&nbsp;&nbsp;&nbsp;+ &epsilon;</span>`;
+  document.getElementById('eqBox').innerHTML = eqHTML;
+//Variables and colors for each variable of equations
+  document.getElementById('eqNotes').innerHTML = `
+    <b style="color:var(--text)">&beta;&#8320; = ${fmtDollar(lr.intercept)}</b> — baseline home price when all water variables equal zero<br>
+    <b style="color:var(--green)">Positive &beta;</b> — water variable associated with higher predicted home value<br>
+    <b style="color:var(--red)">Negative &beta;</b> — water variable associated with lower predicted home value<br>
+    <b style="color:var(--text)">&epsilon;</b> — error from non-WQ factors<br>
+    <span style="color:var(--muted)">Note: model also includes year + 20 county indicators as controls (not shown above)</span>`;
+
+  // Creating the cards for the different models
+  const modelColors = {'Linear Regression':'var(--accent)','Decision Tree':'var(--orange)','Random Forest':'var(--green)'};
+  const modelDescs  = {
+    'Linear Regression': ' Main regression model from project',
+    'Decision Tree':     'Captures non-linear relationships.',
+    'Random Forest':     'Combination of many decision trees '
+  };
+  let metricsHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">';
+  Object.entries(models).forEach(([name, stats]) => {
+    const isBest = name === bestModel;
+    metricsHTML += `
+      <div class="mcard" style="${isBest ? 'border-color:var(--green)' : ''}">
+        ${isBest ? '<div class="badge">Best R²</div>' : ''}
+        <div class="mname" style="color:${modelColors[name]}">${name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">${modelDescs[name]}</div>
+        <div class="mrow"><span class="mlbl">R²</span><span class="mval ${stats.r2 > 0.1 ? 'g' : 'o'}">${stats.r2}</span></div>
+        <div class="mrow"><span class="mlbl">Variance Explained</span><span class="mval">${(stats.r2*100).toFixed(1)}%</span></div>
+        <div class="mrow"><span class="mlbl">5-Fold CV R²</span><span class="mval">${stats.cv_r2}</span></div>
+        <div class="mrow"><span class="mlbl">MAE</span><span class="mval">${fmtDollar(stats.mae)}</span></div>
+        <div class="mrow"><span class="mlbl">RMSE</span><span class="mval">${fmtDollar(stats.rmse)}</span></div>
+      </div>`;
+  });
+  metricsHTML += '</div>';
+  document.getElementById('modelMetrics').innerHTML = metricsHTML;
+
+  // Table for the correlational variables
+  const maxR = Math.max(...d.correlations.map(c => Math.abs(c.r)));
+  const cb = document.getElementById('corrBody');
+  d.correlations.forEach(c => {
+    const pct = (Math.abs(c.r) / maxR * 100).toFixed(0);
+    const col = c.r >= 0 ? '#10b981' : '#ef4444';
+    const srcCol = c.source === 'calculated' ? '#8b5cf6' : '#3b82f6';
+    cb.innerHTML += `<tr>
+      <td style="font-weight:500">${c.feature}</td>
+      <td style="font-family:var(--mono);color:${col}">${c.r > 0 ? '+' : ''}${c.r.toFixed(4)}</td>
+      <td><span class="src-badge" style="background:${srcCol}22;color:${srcCol}">${c.source}</span></td>
+      <td><div class="rbar-bg"><div class="rbar" style="width:${pct}%;background:${col}"></div></div></td>
+    </tr>`;
+  });
+
+  // Time-series chart
+  const years = d.yearly.map(y => y.year);
+  new Chart(document.getElementById('homeChart'), {type:'line', data:{
+    labels: years,
+    datasets:[{data: d.yearly.map(y => Math.round(y.avg_home_value/1000)),
+      borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,.08)',
+      fill:true, tension:.4, borderWidth:2.5, pointRadius:3}]
+  }, options:{responsive:true, plugins:{legend:{display:false}, tooltip:{...tt, callbacks:{label:c=>`$${c.parsed.y}K`}}},
+    scales:{x:{grid:{color:gc}}, y:{grid:{color:gc}, ticks:{callback:v=>`$${v}K`, color:'#64748b'}}}}});
+
+  new Chart(document.getElementById('leadChart'), {type:'line', data:{
+    labels: years,
+    datasets:[{data: d.yearly.map(y => y.avg_lead != null ? y.avg_lead.toFixed(3) : null),
+      borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.08)',
+      fill:true, tension:.4, borderWidth:2, pointRadius:3}]
+  }, options:{responsive:true, plugins:{legend:{display:false}, tooltip:tt},
+    scales:{x:{grid:{color:gc}}, y:{grid:{color:gc}, ticks:{callback:v=>`${v} mg/L`, color:'#64748b'}}}}});
+
+  new Chart(document.getElementById('pestChart'), {type:'line', data:{
+    labels: years,
+    datasets:[{data: d.yearly.map(y => y.avg_pesticide != null ? y.avg_pesticide.toFixed(4) : null),
+      borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,.08)',
+      fill:true, tension:.4, borderWidth:2, pointRadius:3}]
+  }, options:{responsive:true, plugins:{legend:{display:false}, tooltip:tt},
+    scales:{x:{grid:{color:gc}}, y:{grid:{color:gc}, ticks:{color:'#64748b'}}}}});
+
+  // County- bar chart
+  const counties = d.counties;
+  const cc = counties.map((_,i) => i<3?'rgba(16,185,129,.75)':i>=counties.length-3?'rgba(239,68,68,.65)':'rgba(59,130,246,.65)');
+  new Chart(document.getElementById('countyBar'), {type:'bar', data:{
+    labels: counties.map(c => c.county),
+    datasets:[{data: counties.map(c => Math.round(c.avg_home_value/1000)), backgroundColor:cc, borderRadius:4, borderSkipped:false}]
+  }, options:{responsive:true,
+    plugins:{legend:{display:false}, tooltip:{...tt, callbacks:{label:ctx=>`$${ctx.parsed.y}K`}}},
+    scales:{x:{grid:{color:gc}, ticks:{color:'#64748b', maxRotation:55, font:{size:9}}},
+      y:{grid:{color:gc}, ticks:{callback:v=>`$${v}K`, color:'#64748b'}}}}});
+
+  const wSorted = [...counties].sort((a,b) => b.avg_wqs - a.avg_wqs);
+  const wMed = wSorted.reduce((s,c)=>s+c.avg_wqs,0)/wSorted.length;
+  new Chart(document.getElementById('wqsBar'), {type:'bar', data:{
+    labels: wSorted.map(c => c.county),
+    datasets:[{data: wSorted.map(c => c.avg_wqs),
+      backgroundColor: wSorted.map(c => c.avg_wqs>=wMed?'rgba(16,185,129,.7)':'rgba(239,68,68,.6)'),
+      borderRadius:4, borderSkipped:false}]
+  }, options:{responsive:true,
+    plugins:{legend:{display:false}, tooltip:tt},
+    scales:{x:{grid:{color:gc}, ticks:{color:'#64748b', maxRotation:55, font:{size:9}}},
+      y:{grid:{color:gc}, ticks:{color:'#64748b'}}}}});
+
+  // County-table
+  const tbody = document.getElementById('countyTbody');
+  counties.forEach((c, i) => {
+    const wqs = c.avg_wqs;
+    const [col, lbl] = wqs >= 0.80 ? ['#10b981','Excellent'] :
+                       wqs >= 0.75 ? ['#3b82f6','Good'] :
+                       wqs >= 0.70 ? ['#f59e0b','Fair'] : ['#ef4444','Low'];
+    tbody.innerHTML += `<tr>
+      <td style="color:var(--muted);font-family:var(--mono)">#${i+1}</td>
+      <td style="font-weight:500">${c.county}</td>
+      <td style="font-family:var(--mono)">${fmtDollar(c.avg_home_value)}</td>
+      <td style="font-family:var(--mono)">${wqs.toFixed(3)}</td>
+      <td><span class="wbadge" style="background:${col}22;color:${col}">${lbl}</span></td>
+    </tr>`;
+  });
+
+  // Plots generated in our other file
+  const plots = [
+    ['plot_01_home_values_over_time.png',   'Home values over time (Zillow ZHVI — real)'],
+    ['plot_02_correlation_heatmap.png',     'Correlation heatmap'],
+    ['plot_03_scatter_features.png',        'Water variables vs. home value (scatter)'],
+    ['plot_04_county_avg_home_value.png',   'Average home value by county (real)'],
+    ['plot_05_proposal_vars_over_time.png', 'Lead, pesticides, PFOA over time'],
+    ['plot_06_lead_heatmap.png',            'Lead concentration heatmap by county'],
+    ['plot_07_wqs_vs_home_value.png',       'Calculated WQS vs. real home value'],
+    ['plot_08_actual_vs_predicted.png',     'Actual vs. predicted — all 3 models'],
+    ['plot_09_coefficients.png',            'Linear regression B coefficients'],
+    ['plot_10_model_comparison.png',        'Model comparison: R², MAE, RMSE'],
+    ['plot_11_feature_importance.png',      'Random Forest feature importance'],
+  ];
+  const pg = document.getElementById('plotGrid');
+  plots.forEach(([f, l]) => {
+    pg.innerHTML += `<div class="pcard">
+      <img src="../outputs/${f}" alt="${l}" onerror="this.parentElement.style.display='none'"/>
+      <div class="plbl">${l}</div>
+    </div>`;
+  });
+
+  document.getElementById('footer').textContent =
+    `CS 210 Final Project · Sriya Sadhu · Rutgers University · Data: EPA/USGS Water Quality Portal & Zillow ZHVI`;
+}
+</script>
+</body>
+</html>

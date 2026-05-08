@@ -1,0 +1,35 @@
+  MODEL COMPARISON
+  Linear Regression
+    R2   = 0.794  (79.4% variance explained)
+    CV R2= -0.0713
+    MAE  = $44,378
+    RMSE = $55,199
+
+  Decision Tree
+    R2   = 0.6833  (68.3% variance explained)
+    CV R2= -0.1179
+    MAE  = $52,706
+    RMSE = $68,432
+
+  Random Forest
+    R2   = 0.8382  (83.8% variance explained)
+    CV R2= 0.2115
+    MAE  = $39,199
+    RMSE = $48,919
+
+  Linear Regression Equation (water variables shown):
+  Housing Price = 5,997,005
+      - 1,231,062 x (Lead)
+      - 4,413,692,427 x (Ph Acidity)
+      - 78,518,397 x (Pesticide Index)
+      - 556,757 x (Pfoa)
+      - 17,906,916 x (Water Quality Score)
+      + (year and county controls)
+      + e
+
+  Correlational Analysis (water vs home value):
+    lead                            r = -0.0610  [observed]
+    ph_acidity                      r = -0.2834  [observed]
+    pesticide_index                 r = -0.0342  [observed]
+    pfoa                            r = +0.0454  [observed]
+    water_quality_score             r = +0.2435  [calculated]

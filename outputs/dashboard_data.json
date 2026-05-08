@@ -1,0 +1,429 @@
+{
+  "meta": {
+    "n_observations": 358,
+    "n_counties": 21,
+    "year_min": 2000,
+    "year_max": 2024,
+    "features": [
+      "lead",
+      "ph_acidity",
+      "pesticide_index",
+      "pfoa",
+      "water_quality_score",
+      "year",
+      "county_dummies (one-hot, 20)"
+    ]
+  },
+  "models": {
+    "Linear Regression": {
+      "r2": 0.794,
+      "mae": 44378.0,
+      "rmse": 55199.0,
+      "cv_r2": -0.0713
+    },
+    "Decision Tree": {
+      "r2": 0.6833,
+      "mae": 52706.0,
+      "rmse": 68432.0,
+      "cv_r2": -0.1179
+    },
+    "Random Forest": {
+      "r2": 0.8382,
+      "mae": 39199.0,
+      "rmse": 48919.0,
+      "cv_r2": 0.2115
+    }
+  },
+  "best_model": "Random Forest",
+  "linear": {
+    "intercept": 5997005.0,
+    "coefficients": [
+      {
+        "feature": "Lead",
+        "coef": -1231061.74
+      },
+      {
+        "feature": "Ph Acidity",
+        "coef": -4413692427.04
+      },
+      {
+        "feature": "Pesticide Index",
+        "coef": -78518397.32
+      },
+      {
+        "feature": "Pfoa",
+        "coef": -556756.61
+      },
+      {
+        "feature": "Water Quality Score",
+        "coef": -17906915.6
+      }
+    ]
+  },
+  "rf_feature_importance": [
+    {
+      "feature": "County (combined)",
+      "importance": 0.4282
+    },
+    {
+      "feature": "Year",
+      "importance": 0.3477
+    },
+    {
+      "feature": "Ph Acidity",
+      "importance": 0.145
+    },
+    {
+      "feature": "Water Quality Score",
+      "importance": 0.0506
+    },
+    {
+      "feature": "Lead",
+      "importance": 0.0146
+    },
+    {
+      "feature": "Pesticide Index",
+      "importance": 0.0106
+    },
+    {
+      "feature": "Pfoa",
+      "importance": 0.0032
+    }
+  ],
+  "correlations": [
+    {
+      "feature": "Lead",
+      "r": -0.061,
+      "source": "observed"
+    },
+    {
+      "feature": "Ph Acidity",
+      "r": -0.2834,
+      "source": "observed"
+    },
+    {
+      "feature": "Pesticide Index",
+      "r": -0.0342,
+      "source": "observed"
+    },
+    {
+      "feature": "Pfoa",
+      "r": 0.0454,
+      "source": "observed"
+    },
+    {
+      "feature": "Water Quality Score",
+      "r": 0.2435,
+      "source": "calculated"
+    }
+  ],
+  "yearly": [
+    {
+      "year": 2000,
+      "avg_home_value": 171541.426,
+      "avg_lead": 0.454,
+      "avg_pesticide": 0.0107,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7286
+    },
+    {
+      "year": 2001,
+      "avg_home_value": 186660.9192,
+      "avg_lead": 0.4622,
+      "avg_pesticide": 0.0121,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7458
+    },
+    {
+      "year": 2002,
+      "avg_home_value": 221186.9467,
+      "avg_lead": 0.4107,
+      "avg_pesticide": 0.0137,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7504
+    },
+    {
+      "year": 2003,
+      "avg_home_value": 260209.6825,
+      "avg_lead": 0.5046,
+      "avg_pesticide": 0.0134,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7425
+    },
+    {
+      "year": 2004,
+      "avg_home_value": 258667.9053,
+      "avg_lead": 0.4511,
+      "avg_pesticide": 0.0124,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7269
+    },
+    {
+      "year": 2005,
+      "avg_home_value": 326865.8619,
+      "avg_lead": 0.6077,
+      "avg_pesticide": 0.0118,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7157
+    },
+    {
+      "year": 2006,
+      "avg_home_value": 349528.425,
+      "avg_lead": 0.3939,
+      "avg_pesticide": 0.0101,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7512
+    },
+    {
+      "year": 2007,
+      "avg_home_value": 355168.3012,
+      "avg_lead": 0.641,
+      "avg_pesticide": 0.0099,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7406
+    },
+    {
+      "year": 2008,
+      "avg_home_value": 334866.3025,
+      "avg_lead": 0.4483,
+      "avg_pesticide": 0.0156,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7413
+    },
+    {
+      "year": 2009,
+      "avg_home_value": 301262.1918,
+      "avg_lead": 0.5477,
+      "avg_pesticide": 0.0124,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.72
+    },
+    {
+      "year": 2010,
+      "avg_home_value": 311265.4336,
+      "avg_lead": 0.3842,
+      "avg_pesticide": 0.0123,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.734
+    },
+    {
+      "year": 2011,
+      "avg_home_value": 280176.0781,
+      "avg_lead": 0.4945,
+      "avg_pesticide": 0.0112,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7273
+    },
+    {
+      "year": 2012,
+      "avg_home_value": 266694.7586,
+      "avg_lead": 0.4017,
+      "avg_pesticide": 0.0126,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7398
+    },
+    {
+      "year": 2013,
+      "avg_home_value": 303114.9685,
+      "avg_lead": 0.3767,
+      "avg_pesticide": 0.0095,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7642
+    },
+    {
+      "year": 2014,
+      "avg_home_value": 261268.3514,
+      "avg_lead": 0.6306,
+      "avg_pesticide": 0.0126,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7316
+    },
+    {
+      "year": 2015,
+      "avg_home_value": 296929.0673,
+      "avg_lead": 0.4132,
+      "avg_pesticide": 0.0094,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7653
+    },
+    {
+      "year": 2016,
+      "avg_home_value": 319261.5756,
+      "avg_lead": 0.7494,
+      "avg_pesticide": 0.01,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7274
+    },
+    {
+      "year": 2017,
+      "avg_home_value": 329655.9883,
+      "avg_lead": 0.5529,
+      "avg_pesticide": 0.0106,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7439
+    },
+    {
+      "year": 2018,
+      "avg_home_value": 330063.9992,
+      "avg_lead": 0.4949,
+      "avg_pesticide": 0.0119,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7501
+    },
+    {
+      "year": 2019,
+      "avg_home_value": 331387.3535,
+      "avg_lead": 0.3368,
+      "avg_pesticide": 0.0098,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7552
+    },
+    {
+      "year": 2020,
+      "avg_home_value": 347107.6294,
+      "avg_lead": 0.4277,
+      "avg_pesticide": 0.01,
+      "avg_pfoa": 5.6162,
+      "avg_wqs": 0.7657
+    },
+    {
+      "year": 2021,
+      "avg_home_value": 392192.46,
+      "avg_lead": 0.4057,
+      "avg_pesticide": 0.01,
+      "avg_pfoa": 6.1518,
+      "avg_wqs": 0.7493
+    },
+    {
+      "year": 2022,
+      "avg_home_value": 451060.8762,
+      "avg_lead": 0.3767,
+      "avg_pesticide": 0.0117,
+      "avg_pfoa": 5.6538,
+      "avg_wqs": 0.7458
+    },
+    {
+      "year": 2023,
+      "avg_home_value": 468890.1714,
+      "avg_lead": 0.326,
+      "avg_pesticide": 0.0096,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.7624
+    },
+    {
+      "year": 2024,
+      "avg_home_value": 622776.7,
+      "avg_lead": 0.4107,
+      "avg_pesticide": 0.01,
+      "avg_pfoa": 5.925,
+      "avg_wqs": 0.766
+    }
+  ],
+  "counties": [
+    {
+      "county": "Bergen",
+      "avg_home_value": 464816.95,
+      "avg_wqs": 0.77
+    },
+    {
+      "county": "Morris",
+      "avg_home_value": 431878.25,
+      "avg_wqs": 0.76
+    },
+    {
+      "county": "Hunterdon",
+      "avg_home_value": 424560.75,
+      "avg_wqs": 0.77
+    },
+    {
+      "county": "Monmouth",
+      "avg_home_value": 412866.05,
+      "avg_wqs": 0.74
+    },
+    {
+      "county": "Somerset",
+      "avg_home_value": 412623.24,
+      "avg_wqs": 0.73
+    },
+    {
+      "county": "Essex",
+      "avg_home_value": 400002.28,
+      "avg_wqs": 0.77
+    },
+    {
+      "county": "Hudson",
+      "avg_home_value": 394517.48,
+      "avg_wqs": 0.75
+    },
+    {
+      "county": "Union",
+      "avg_home_value": 376462.66,
+      "avg_wqs": 0.77
+    },
+    {
+      "county": "Cape May",
+      "avg_home_value": 370775.31,
+      "avg_wqs": 0.75
+    },
+    {
+      "county": "Passaic",
+      "avg_home_value": 345574.39,
+      "avg_wqs": 0.77
+    },
+    {
+      "county": "Middlesex",
+      "avg_home_value": 338684.73,
+      "avg_wqs": 0.73
+    },
+    {
+      "county": "Ocean",
+      "avg_home_value": 272988.23,
+      "avg_wqs": 0.74
+    },
+    {
+      "county": "Mercer",
+      "avg_home_value": 262261.54,
+      "avg_wqs": 0.73
+    },
+    {
+      "county": "Warren",
+      "avg_home_value": 261158.78,
+      "avg_wqs": 0.77
+    },
+    {
+      "county": "Sussex",
+      "avg_home_value": 259610.01,
+      "avg_wqs": 0.78
+    },
+    {
+      "county": "Burlington",
+      "avg_home_value": 236300.77,
+      "avg_wqs": 0.7
+    },
+    {
+      "county": "Atlantic",
+      "avg_home_value": 214545.04,
+      "avg_wqs": 0.7
+    },
+    {
+      "county": "Gloucester",
+      "avg_home_value": 204492.24,
+      "avg_wqs": 0.72
+    },
+    {
+      "county": "Camden",
+      "avg_home_value": 181881.29,
+      "avg_wqs": 0.72
+    },
+    {
+      "county": "Salem",
+      "avg_home_value": 162860.71,
+      "avg_wqs": 0.71
+    },
+    {
+      "county": "Cumberland",
+      "avg_home_value": 151079.92,
+      "avg_wqs": 0.72
+    }
+  ]
+}

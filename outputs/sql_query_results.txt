@@ -1,0 +1,79 @@
+  Q1: Top 5 most expensive counties
+          county  avg_home_value  avg_wqs
+   Bergen County        464817.0    0.774
+   Morris County        431878.0    0.760
+Hunterdon County        424561.0    0.769
+ Monmouth County        412866.0    0.744
+ Somerset County        412623.0    0.732
+
+  Q2: Top 5 cleanest-water counties
+        county  avg_wqs  avg_home_value
+ Sussex County    0.784        259610.0
+  Essex County    0.775        400002.0
+ Bergen County    0.774        464817.0
+Passaic County    0.772        345574.0
+  Union County    0.770        376463.0
+
+  Q3: Statewide home value trend by year
+ year  avg_home_value  avg_lead
+ 2000        171541.0    0.4540
+ 2001        186661.0    0.4622
+ 2002        221187.0    0.4107
+ 2003        260210.0    0.5046
+ 2004        258668.0    0.4511
+ 2005        326866.0    0.6077
+ 2006        349528.0    0.3939
+ 2007        355168.0    0.6410
+ 2008        334866.0    0.4483
+ 2009        301262.0    0.5477
+ 2010        311265.0    0.3842
+ 2011        280176.0    0.4945
+ 2012        266695.0    0.4017
+ 2013        303115.0    0.3767
+ 2014        261268.0    0.6306
+ 2015        296929.0    0.4132
+ 2016        319262.0    0.7494
+ 2017        329656.0    0.5529
+ 2018        330064.0    0.4949
+ 2019        331387.0    0.3368
+ 2020        347108.0    0.4277
+ 2021        392192.0    0.4057
+ 2022        451061.0    0.3767
+ 2023        468890.0    0.3260
+ 2024        622777.0    0.4107
+
+  Q4: High-lead AND high-price county-years
+          county  year  home_value  lead
+ Somerset County  2023    567970.0 0.750
+Hunterdon County  2007    477401.0 1.650
+   Bergen County  2005    460214.0 1.400
+   Morris County  2008    445626.0 0.630
+ Cape May County  2007    425789.0 0.540
+   Morris County  2014    421951.0 3.190
+   Bergen County  2004    400903.0 1.060
+ Cape May County  2017    397622.0 0.946
+    Union County  2005    393596.0 1.926
+ Somerset County  2011    390689.0 1.080
+
+  Q5: Combined county ranking (WQS desc)
+           county  avg_home_value  avg_wqs  n_years
+    Sussex County        259610.0    0.784       21
+     Essex County        400002.0    0.775       10
+    Bergen County        464817.0    0.774       21
+   Passaic County        345574.0    0.772       20
+     Union County        376463.0    0.770       14
+ Hunterdon County        424561.0    0.769       21
+    Warren County        261159.0    0.766       18
+    Morris County        431878.0    0.760       22
+  Cape May County        370775.0    0.755       10
+  Monmouth County        412866.0    0.744       22
+     Ocean County        272988.0    0.739       12
+  Somerset County        412623.0    0.732       21
+ Middlesex County        338685.0    0.727       14
+    Mercer County        262262.0    0.727       24
+Gloucester County        204492.0    0.722       19
+    Camden County        181881.0    0.720       17
+Cumberland County        151080.0    0.720       14
+     Salem County        162861.0    0.708       18
+Burlington County        236301.0    0.698       21
+  Atlantic County        214545.0    0.696       18
